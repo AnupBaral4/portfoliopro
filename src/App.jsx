@@ -45,7 +45,7 @@ function AppContent() {
 
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
       
-      {user && <ChatWidget />}
+      <ChatWidget />
       
       {toast && (
         <Toast

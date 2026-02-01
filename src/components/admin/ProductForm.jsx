@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Input, Textarea } from '../ui/Input'
 import { Button } from '../ui/Button'
+import { ImageUpload } from '../ui/ImageUpload'
 import { createProduct, updateProduct, deleteProduct } from '../../services/supabase'
 
 export const ProductForm = ({ product, onSuccess, onCancel }) => {
@@ -145,13 +146,12 @@ export const ProductForm = ({ product, onSuccess, onCancel }) => {
         placeholder="https://demo.example.com"
       />
 
-      <Input
-        label="Image URL"
-        name="image_url"
-        value={formData.image_url}
-        onChange={handleChange}
-        placeholder="https://example.com/image.jpg"
-      />
+      <ImageUpload
+  label="Product Image"
+  bucket="products"
+  currentImage={formData.image_url}
+  onUploadComplete={(url) => setFormData({ ...formData, image_url: url })}
+/>
 
       <Textarea
         label="Features (JSON Array)"

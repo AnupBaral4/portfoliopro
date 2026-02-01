@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Input, Textarea } from '../ui/Input'
 import { Button } from '../ui/Button'
+import { ImageUpload } from '../ui/ImageUpload'
 import { updatePortfolioSettings } from '../../services/supabase'
 
 export const SettingsForm = ({ settings, onSuccess }) => {
@@ -112,12 +113,11 @@ export const SettingsForm = ({ settings, onSuccess }) => {
             required
           />
 
-          <Input
-            label="Avatar URL"
-            name="owner_avatar"
-            value={formData.owner_avatar}
-            onChange={handleChange}
-            placeholder="https://example.com/avatar.jpg"
+          <ImageUpload
+            label="Profile Picture"
+            bucket="avatars"
+            currentImage={formData.owner_avatar}
+            onUploadComplete={(url) => setFormData({ ...formData, owner_avatar: url })}
           />
         </div>
       </div>

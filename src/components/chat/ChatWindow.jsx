@@ -103,27 +103,40 @@ export const ChatWindow = ({ onClose }) => {
   }
 
   const loadMessages = async (roomId) => {
-    try {
-      const { data: messagesData, error: messagesError } = await supabase
-        .from('chat_messages')
-        .select(`
-          *,
-          sender:sender_id(full_name, avatar_url)
-        `)
-        .eq('room_id', roomId)
-        .order('created_at', { ascending: true })
+  try {
+    const { data: messagesData, error: messagesError } = await supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('room_id', roomId)
+      .order('created_at', { ascending: true })
 
-      if (messagesError) {
-        console.error('Error loading messages:', messagesError)
-        return
-      }
-
-      console.log('Loaded messages:', messagesData)
-      setMessages(messagesData || [])
-    } catch (error) {
-      console.error('Error in loadMessages:', error)
+    if (messagesError) {
+      console.error('Error loading messages:', messagesError)
+      return
     }
+
+    // Fetch sender profiles for each message
+    const messagesWithSenders = await Promise.all(
+      (messagesData || []).map(async (msg) => {
+        const { data: sender } = await supabase
+          .from('profiles')
+          .select('full_name, avatar_url')
+          .eq('id', msg.sender_id)
+          .single()
+
+        return {
+          ...msg,
+          sender: sender || { full_name: 'Unknown', avatar_url: null }
+        }
+      })
+    )
+
+    console.log('Loaded messages:', messagesWithSenders)
+    setMessages(messagesWithSenders)
+  } catch (error) {
+    console.error('Error in loadMessages:', error)
   }
+}
 
   const subscribeToMessages = (roomId) => {
     // Remove old subscription if exists

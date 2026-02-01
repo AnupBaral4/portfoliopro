@@ -1,38 +1,59 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 
 export const MessageList = ({ messages, currentUserId }) => {
+  const messagesEndRef = useRef(null)
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [messages])
+
+  if (!messages || messages.length === 0) {
+    return (
+      <div className="h-full flex items-center justify-center p-4">
+        <p className="text-slate-500 text-center">No messages yet. Start the conversation!</p>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex flex-col-reverse overflow-y-auto p-4 space-y-3 space-y-reverse">
-      {messages && messages.length > 0 ? (
-        messages.map((message, index) => (
+    <div className="h-full overflow-y-auto p-4 space-y-3">
+      {messages.map((message, index) => {
+        const isOwn = message.sender_id === currentUserId
+        const senderName = message.sender?.full_name || 'Unknown'
+        
+        return (
           <div
             key={message.id || index}
-            className={`flex ${message.sender_id === currentUserId ? 'justify-end' : 'justify-start'}`}
+            className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-xs px-4 py-2 rounded-lg ${
-                message.sender_id === currentUserId
-                  ? 'bg-cyan-500 text-white rounded-br-none'
-                  : 'bg-slate-200 text-slate-900 rounded-bl-none'
+              className={`max-w-[75%] px-4 py-2 rounded-2xl ${
+                isOwn
+                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-br-sm'
+                  : 'bg-slate-100 text-slate-900 rounded-bl-sm'
               }`}
             >
-              <p className="text-sm break-words">{message.message}</p>
-              <p className={`text-xs mt-1 ${
-                message.sender_id === currentUserId ? 'text-cyan-100' : 'text-slate-600'
-              }`}>
-                {new Date(message.created_at).toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit'
+              {!isOwn && senderName && (
+                <p className="text-xs font-semibold mb-1 opacity-75">
+                  {senderName}
+                </p>
+              )}
+              <p className="text-sm whitespace-pre-wrap break-words">{message.message}</p>
+              <p className={`text-xs mt-1 ${isOwn ? 'text-white/70' : 'text-slate-500'}`}>
+                {new Date(message.created_at).toLocaleTimeString([], { 
+                  hour: '2-digit', 
+                  minute: '2-digit' 
                 })}
               </p>
             </div>
           </div>
-        ))
-      ) : (
-        <div className="flex items-center justify-center h-full text-slate-500">
-          <p>No messages yet. Start a conversation!</p>
-        </div>
-      )}
+        )
+      })}
+      <div ref={messagesEndRef} />
     </div>
   )
 }
