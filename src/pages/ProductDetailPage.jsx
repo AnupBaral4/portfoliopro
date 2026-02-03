@@ -101,20 +101,43 @@ export const ProductDetailPage = () => {
 
             {/* Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
+              {/* Live Demo Button */}
               {product.demo_url && product.demo_url !== '#' && (
-                <a href={product.demo_url} target="_blank" rel="noopener noreferrer" className="flex-1">
+                <a 
+                  href={product.demo_url} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flex-1"
+                >
                   <Button size="lg" className="w-full">
                     <ExternalLink className="w-5 h-5" />
                     Live Demo
                   </Button>
                 </a>
               )}
-              <Link to="/contact" className="flex-1">
-                <Button size="lg" variant="secondary" className="w-full">
-                  <ShoppingCart className="w-5 h-5" />
-                  Purchase
-                </Button>
-              </Link>
+              
+              {/* Purchase Button (if purchase_url exists) */}
+              {product.purchase_url && product.purchase_url !== '#' && product.purchase_url !== '' ? (
+                <a 
+                  href={product.purchase_url} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flex-1"
+                >
+                  <Button size="lg" variant="secondary" className="w-full">
+                    <ShoppingCart className="w-5 h-5" />
+                    Purchase Now
+                  </Button>
+                </a>
+              ) : (
+                // Product Inquiry Button (if no purchase_url)
+                <Link to="/contact" className="flex-1">
+                  <Button size="lg" variant="secondary" className="w-full">
+                    <ShoppingCart className="w-5 h-5" />
+                    Product Inquiry
+                  </Button>
+                </Link>
+              )}
             </div>
 
             {/* Features */}

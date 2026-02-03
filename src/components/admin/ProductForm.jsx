@@ -13,6 +13,7 @@ export const ProductForm = ({ product, onSuccess, onCancel }) => {
     price: product?.price || '',
     original_price: product?.original_price || '',
     demo_url: product?.demo_url || '',
+    purchase_url: product?.purchase_url || '', // ADDED
     image_url: product?.image_url || '',
     is_featured: product?.is_featured || false,
     is_published: product?.is_published ?? true,
@@ -146,12 +147,20 @@ export const ProductForm = ({ product, onSuccess, onCancel }) => {
         placeholder="https://demo.example.com"
       />
 
+      <Input
+        label="Purchase URL (Where users buy this product)"
+        name="purchase_url"
+        value={formData.purchase_url}
+        onChange={handleChange}
+        placeholder="https://your-store.com/checkout/product-id"
+      />
+
       <ImageUpload
-  label="Product Image"
-  bucket="products"
-  currentImage={formData.image_url}
-  onUploadComplete={(url) => setFormData({ ...formData, image_url: url })}
-/>
+        label="Product Image"
+        bucket="products"
+        currentImage={formData.image_url}
+        onUploadComplete={(url) => setFormData({ ...formData, image_url: url })}
+      />
 
       <Textarea
         label="Features (JSON Array)"
